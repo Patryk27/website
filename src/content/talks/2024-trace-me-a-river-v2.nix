@@ -18,7 +18,7 @@
   resources = [
     {
       label = "code";
-      link = "https://github.com/Patryk27/sdf-playground";
+      link = "https://codeberg.org/pwy/sdf-playground";
     }
     {
       label = "slides";

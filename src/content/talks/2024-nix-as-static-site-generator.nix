@@ -18,7 +18,7 @@
   resources = [
     {
       label = "code";
-      link = "https://github.com/Patryk27/website";
+      link = "https://codeberg.org/pwy/website";
     }
   ];
 }
