@@ -307,7 +307,7 @@ table {
 
   .hll {
     display: block;
-    background: hsla(90, 80%, 40%, 0.2);
+    background: hsla(90, 80%, 40%, 0.2) !important;
 
     &::before {
       content: "~";
