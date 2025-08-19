@@ -16,6 +16,8 @@ if proc.returncode != 0:
 
 # ---
 
+ready = False
+
 class Server(http.server.ThreadingHTTPServer):
     def finish_request(self, request, client_address):
         self.RequestHandlerClass(
@@ -26,6 +28,12 @@ class Server(http.server.ThreadingHTTPServer):
         )
 
 class Handler(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if ready:
+            http.server.SimpleHTTPRequestHandler.do_GET(self)
+        else:
+            self.wfile.write(b"building")
+
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
         self.send_header("Pragma", "no-cache")
@@ -46,19 +54,31 @@ thread.start_new_thread(start_server, ())
 
 class EventHandler(FileSystemEventHandler):
     def __init__(self):
-        self.dirty = False
+        self.mark_clean()
 
     def on_created(self, _event: FileSystemEvent):
-        self.dirty = True
+        self.mark_dirty()
 
     def on_deleted(self, _event: FileSystemEvent):
-        self.dirty = True
+        self.mark_dirty()
 
     def on_modified(self, _event: FileSystemEvent):
-        self.dirty = True
+        self.mark_dirty()
 
     def on_moved(self, _event: FileSystemEvent):
+        self.mark_dirty()
+
+    def mark_clean(self):
+        global ready
+
         self.dirty = True
+        ready = False
+
+    def mark_dirty(self):
+        global ready
+
+        self.dirty = True
+        ready = False
 
 event_handler = EventHandler()
 
@@ -73,6 +93,7 @@ try:
         if event_handler.dirty:
             event_handler.dirty = False
             proc = subprocess.run(['nix', 'build'])
+            ready = True
 finally:
     observer.stop()
     observer.join()
