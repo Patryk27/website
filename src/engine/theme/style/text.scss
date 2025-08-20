@@ -98,6 +98,10 @@ figure {
     color: rgba($body-fg, 0.5);
     font-style: italic;
     text-align: center;
+
+    @media print, (min-width: 992px) {
+      margin: 0 1em;
+    }
   }
 
   video {
@@ -342,6 +346,10 @@ table {
       border-top-right-radius: 0;
     }
   }
+}
+
+.list-compact {
+  margin-top: -($para-indent / 2);
 }
 
 .text-attached {

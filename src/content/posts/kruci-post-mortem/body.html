@@ -1,0 +1,1708 @@
+<ref id="ostfs">
+  https://codeberg.org/pwy/ostfs
+</ref>
+<ref id="strolle">
+  https://codeberg.org/pwy/strolle
+</ref>
+<ref id="doome">
+  https://codeberg.org/pwy/doome
+</ref>
+<ref id="linez">
+  https://codeberg.org/pwy/linez
+</ref>
+<ref id="nonogram-solver">
+  https://codeberg.org/pwy/nonogram-solver
+</ref>
+<ref id="lxd-snapper">
+  https://codeberg.org/pwy/lxd-snapper
+</ref>
+
+<p>
+  I love doing <a ref="ostfs">experiments</a> - <a ref="strolle">side
+  projects</a> to my <a ref="doome">side projects</a>,
+  <a ref="nonogram-solver">for fun</a> or <a ref="lxd-snapper">out of
+  necessity</a>.
+</p>
+
+<p>
+  Sometimes those experiments and end up in <a ref="linez">something useful</a>,
+  other times - not so much. Let me tell you about one of the latter projects -
+  about terminals, user interfaces, and trade-offs.
+</p>
+
+<note>
+  <ref>
+    https://codeberg.org/pwy/kruci
+  </ref>
+
+  <p>
+    <a>Here's the source code</a>, though beware - it's raw.
+  </p>
+</note>
+
+<toc />
+
+<hdr id="water">
+  Water
+</hdr>
+
+<p>
+  <ref>
+    https://codeberg.org/pwy/kartoffels
+  </ref>
+
+  My programming spare time is dedicated mostly towards <a>kartoffels</a>, a
+  game of mine where you're implementing firmwares for tiny robots:
+</p>
+
+<figure>
+  <img src="{{ assets }}/intro.png" />
+
+  <figcaption>
+    Main menu of the upcoming kartoffels v0.8.
+  </figcaption>
+</figure>
+
+<p>
+  For the next version I've started to work on a new challenge, a map where your
+  bot is stranded on an island - as the player, you have to implement a bot that
+  collects some nearby rocks and arranges them into a <code>HELP ME</code> text:
+</p>
+
+<figure>
+  <img src="{{ assets }}/stranded-island.png" />
+
+  <figcaption>
+    An island in the middle of an ocean -- if only you squeeze your eyes a bit
+    and assume that the gray dots are, in fact, sand; this is work-in-progress,
+    so you have to picture rocks as well.
+  </figcaption>
+</figure>
+
+<p>
+  <ref>
+    https://www.shadertoy.com/view/MdXyzX
+  </ref>
+
+  Since ocean is rarely stationary, I thought it'd be nice to add waves as a
+  visual gimmick - inspired by <a>a shader</a>, I went with:
+</p>
+
+<figure>
+  <video src="{{ assets }}/stranded-island.webm" />
+
+  <figcaption>
+    Waves, slowly waving around.
+  </figcaption>
+</figure>
+
+<p>
+  ... then I ran <code>htop</code> and saw that <i>damn</i>, those wave
+  calculations are heavy!
+</p>
+
+<p>
+  For each ocean tile you have to calculate a couple of sines and exponentials -
+  it's not the end of the world for a modern CPU, but it does become problematic
+  in my case, because the game is rendered entirely on the server, players are
+  just SSH terminals.
+</p>
+
+<p>
+  So it's actually a couple of sines and exponentials for each pixel, for each
+  frame, for each player.
+</p>
+
+<p>
+  Fortunately, eyes can be easily fooled. Even though the ocean seems alive,
+  it's not like the entire ocean changes between every two consecutive frames -
+  so, intuitively, we shouldn't be forced to recalculate everything from scratch
+  all the time.
+</p>
+
+<p>
+  <ref id="restir">
+    https://research.nvidia.com/publication/2021-06_restir-gi-path-resampling-real-time-path-tracing
+  </ref>
+  <ref id="taa">
+    https://www.reddit.com/r/FuckTAA/
+  </ref>
+
+  This is not a novel thought - games have been amortizing calculations across
+  frames for years now, <a ref="restir">for better</a> or <a ref="taa">for
+  worse</a>.
+</p>
+
+<p>
+  Eventually I've been able to get an acceptable frame time by keeping a buffer
+  that's updated both less frequently than the main frame rate and merely
+  stochastically - and this got me thinking:
+</p>
+
+<p>
+  Are there any other places where I'm wasting CPU cycles?
+</p>
+
+<hdr id="waste">
+  Waste
+</hdr>
+
+<p>
+  <ref id="ratatui">
+    https://github.com/ratatui/ratatui
+  </ref>
+  <ref id="immediate-mode">
+    https://en.wikipedia.org/wiki/Immediate_mode_(computer_graphics)
+  </ref>
+
+  kartoffels delegates drawing to <a ref="ratatui">Ratatui</a>, a Rust crate for
+  building terminal user interfaces. It works in <a ref="immediate-mode">immediate
+  mode</a>, which means that every frame you're supposed to draw everything you
+  want to see on the screen, always from scratch:
+</p>
+
+<code-title>
+  <a href="https://github.com/ratatui/ratatui/blob/6dcd53bc6ba172d4b96d02809c6a46105e67d85a/examples/apps/hello-world/src/main.rs#L1">
+    open on GitHub
+  </a>
+</code-title>
+
+<code lang="rust">
+  <!--
+  fn run(terminal: &mut DefaultTerminal) -> Result<()> {
+      loop {
+          terminal.draw(render)?;
+
+          if should_quit()? {
+              break;
+          }
+      }
+
+      Ok(())
+  }
+
+  // Always starts with an empty frame
+  fn render(frame: &mut Frame) {
+      let greeting = Paragraph::new("Hello World! (press 'q' to quit)");
+
+      frame.render_widget(greeting, frame.area());
+  }
+  -->
+</code>
+
+<p>
+  <ref>
+    https://en.wikipedia.org/wiki/ANSI_escape_code
+  </ref>
+
+  After <code>render()</code> returns, the frame is painted - but it can't be
+  sent to the user's terminal yet, since terminals can be slow and some could
+  have a hard time processing a continuous stream of frames, especially with
+  <a>ANSI escape codes</a> floating around.
+</p>
+
+<p>
+  Luckily, since a new frame is usually similar to the previous one, instead of
+  sending everything, we can send just the difference - a couple of instructions
+  such as <code>go to (30,5)</code>, <code>overwrite with 'vsauce'</code>.
+</p>
+
+<p>
+  This is essentially a video codec, but for text - and Ratatui provides one out
+  of the box:
+</p>
+
+<code-title>
+  <a href="https://github.com/ratatui/ratatui/blob/6b3323fb101902b7ae5f309e90f44fb85cb1c210/ratatui-core/src/buffer/buffer.rs#L484">
+    open on GitHub
+  </a>
+</code-title>
+
+<code lang="rust">
+  <!--
+    // Takes two buffers, returns a list of differences between them (x, y, char).
+    pub fn diff(&self, other: &Self) -> Vec<(u16, u16, &Cell)> {
+        /* ... */
+
+        let mut updates = vec![];
+        let buffers = next_buffer.iter().zip(previous_buffer.iter()).enumerate();
+
+        for (i, (current, previous)) in buffers {
+            if current != previous {
+                let (x, y) = self.pos_of(i);
+                updates.push((x, y, &next_buffer[i]));
+            }
+
+            /* ... */
+        }
+
+        updates
+    }
+  -->
+</code>
+
+<note>
+  <ref>
+    https://news.ycombinator.com/item?id=22849522
+  </ref>
+
+  <p>
+    Ratatui's implementation is quite rudimentary, you can get <a>much more
+    fancy</a> if you want.
+  </p>
+</note>
+
+<p>
+  Even though this codec is rather minimalistic, what I've found out is that for
+  some views - for instance this welcome screen you saw at the beginning - this
+  diffing can take <i>half</i> of the frame time!
+</p>
+
+<p>
+  This is KCachegrind, showing timings for a single frame - you can see that
+  <code>Terminal::flush()</code> (expanded below) takes about the same time as
+  everything else, including drawing the frame:
+</p>
+
+<figure>
+  <img src="{{ assets }}/callgrind-1.png" />
+</figure>
+
+<figure>
+  <img src="{{ assets }}/callgrind-2.png" />
+
+  <figcaption>
+    Zoom-in to <code>Terminal::flush()</code> where <code>Buffer::diff()</code>
+    is seen taking almost all of the time.
+  </figcaption>
+</figure>
+
+<p>
+  but if computers fast then why codec slow ??
+</p>
+
+<hdr id="wager">
+  Wager
+</hdr>
+
+<p>
+  Most of the overhead seems to come from, out of all things, Unicode
+  ✅💻🖥️💻✅ - but I'm getting ahead of myself. When you see a terminal:
+</p>
+
+<figure>
+  <img src="{{ assets }}/terminal.png" />
+
+  <figcaption>
+    btop running in Kitty
+  </figcaption>
+</figure>
+
+<p>
+  ... you might imagine it's basically a two-dimensional array of characters:
+</p>
+
+<code lang="rust">
+  <!--
+  struct Buffer {
+      cells: Vec<Vec<char>>,
+  }
+  -->
+</code>
+
+<p>
+  But this is an oversimplification as each character (also known as
+  <i>cell</i>) can be colored:
+</p>
+
+<code lang="rust">
+  <!--
+  struct Buffer {
+      cells: Vec<Vec<Cell>>,
+  }
+
+  struct Cell {
+      symbol: char,
+      foreground: Color,
+      background: Color,
+      /* underline, strike-through etc. */
+  }
+  -->
+</code>
+
+<p>
+  ... and even <i>that</i> is too naive - Rust's <code>char</code> can encode
+  a single Unicode scalar value, while sometimes what you perceive as one
+  character is actually a couple of <code>char</code>s bundled together.
+</p>
+
+<p>
+  For instance 🐕‍🦺 (service dog) is really two separate emojis, 🐕 (dog) and
+  🦺 (safety vest).
+</p>
+
+<note>
+  <ref>
+    https://emojipedia.org/service-dog
+  </ref>
+
+  If you see two emojis <a>instead of one</a> at the beginning of that sentence,
+  that's because your web browser doesn't support this particular emoji - you
+  might want to update your system 👀
+</note>
+
+<p>
+  So if we want to implement a terminal-ui application that supports Unicode, it
+  must be able to represent cells with potentially multiple <code>char</code>s:
+</p>
+
+<code lang="rust">
+  <!--
+  struct Cell {
+=     symbol: String,
+      /* ... */
+  }
+  -->
+</code>
+
+<p>
+  That is the case for Ratatui - and most TUI libraries, I suppose:
+</p>
+
+<code-title>
+  <a href="https://github.com/ratatui/ratatui/blob/ca5a9bb01908fb805f17d24270df7aed9f072edf/ratatui-core/src/buffer/cell.rs#L18">
+    open on GitHub
+  </a>
+</code-title>
+
+<code lang="rust">
+ <!--
+  /// A buffer cell
+  #[derive(Debug, Clone, Eq, PartialEq, Hash)]
+  #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+  pub struct Cell {
+      /// The string to be drawn in the cell.
+      ///
+      /// This accepts unicode grapheme clusters which might take up more than one cell.
+      ///
+      /// This is a [`CompactString`] which is a wrapper around [`String`] that uses a small inline
+      /// buffer for short strings.
+      ///
+      /// See <https://github.com/ratatui/ratatui/pull/601> for more information.
+=     symbol: CompactString,
+
+      /* ... */
+  }
+ -->
+</code>
+
+<p>
+  But doing so causes this inconspicuous bit from before:
+</p>
+
+<code-title>
+  <a href="https://github.com/ratatui/ratatui/blob/6b3323fb101902b7ae5f309e90f44fb85cb1c210/ratatui-core/src/buffer/buffer.rs#L495">
+    open on GitHub
+  </a>
+</code-title>
+
+<code lang="rust">
+  <!--
+    pub fn diff(&self, other: &Self) -> Vec<(u16, u16, &Cell)> {
+        /* ... */
+
+        for (i, (current, previous)) in buffers {
+  =         if current != previous {
+                /* ... */
+            }
+
+            /* ... */
+        }
+
+        /* ... */
+    }
+  -->
+</code>
+
+<p>
+  <ref>
+    https://github.com/ParkMyCar/compact_str/blob/9bf30edeb67e7e7051ed1e8ca7b26ba3b8aeec5f/compact_str/src/repr/mod.rs#L355
+  </ref>
+
+  ... to suddenly become heavy, because the CPU might be forced to chase
+  pointers and perform <a>logic</a> that otherwise wouldn't be there - an
+  overhead for each cell, for each frame, for each player.
+</p>
+
+<p>
+  I've been fiddling with Ratatui internals for a while now and my notes tell me
+  that dropping support for Unicode reduces the frame time by half - but those
+  changes are somewhat un-upstreamable.
+</p>
+
+<p>
+  While they do help in my specific use case, I'd say that most TUI apps should
+  have support for Unicode - for most apps this "overhead" doesn't matter,
+  because they are run locally, and we're talking about a millisecond, if even;
+  it's negligible.
+</p>
+
+<p class="text-dim">
+  ("overhead" in quotes, since it's not <i>really</i> overhead when your
+  application relies on the Unicode support being there - it would be overhead
+  if the algorithm did something otherwise unnecessary.)
+</p>
+
+<p>
+  Besides, Unicode or not, the fundamental problem I've got with diffing is that
+  it feels like a self-made problem: we need to diff, because every frame we get
+  a brand new buffer. So what if instead of diffing, the UI <i>just knew</i> how
+  to update the terminal incrementally, without the need to diff?
+</p>
+
+<p>
+  Consider a clock app:
+</p>
+
+<code>
+  <!--
+  -------------------
+  | time = 12:00:00 |
+  -------------------
+  -->
+</code>
+
+<p>
+  If the time now changes to <code>12:00:01</code>, why bother redrawing
+  everything just to get the diff?
+</p>
+
+<hr />
+
+<p>
+  So this got me thinking - the diffing, plus the fact that I've got a bit of a
+  beef with Ratatui's layouting method, which, as compared to Swift's:
+</p>
+
+<code lang="swift">
+  <!--
+  var body: some View {
+      VStack {
+          Text("Hello")
+          Text("World")
+      }
+  }
+  -->
+</code>
+
+<p>
+  ... or egui's:
+</p>
+
+<code lang="rust">
+    <!--
+    egui::CentralPanel::default().show(ctx, |ui| {
+        ui.label("Hello");
+        ui.label("World");
+    });
+    -->
+</code>
+
+<p>
+  ... has this disadvantage of forcing you to imperatively hand-place the
+  widgets:
+</p>
+
+<code lang="rust">
+  <!--
+  let (area, buf) = (frame.area(), frame.buffer_mut());
+
+  Paragraph::new("Hello").render(area, buf);
+
+  Paragraph::new("World")
+      .render(area.offset(Offset { x: 0, y: 1 }), buf);
+  //          ^--------------------------------^
+  -->
+</code>
+
+<p>
+  Even though most of the time most of the calculations can be abstracted away
+  using <code>Layout</code>:
+</p>
+
+<code lang="rust">
+  <!--
+    let (area, buf) = (frame.area(), frame.buffer_mut());
+
+    let [hello_area, world_area] = Layout::vertical([
+        Constraint::Length(1),
+        Constraint::Length(1),
+    ])
+    .areas(area);
+
+    Paragraph::new("Hello").render(hello_area, buf);
+    Paragraph::new("World").render(world_area, buf);
+  -->
+</code>
+
+<p>
+  ... the awkwardness demon comes back once you have a layout whose size depends
+  on its content - for instance in kartoffels there's this world-selection
+  window:
+</p>
+
+<figure>
+  <img src="{{ assets }}/play.png" />
+</figure>
+
+<p>
+  ... whose width relies on the longest world name, height relies on the number
+  of worlds, and position relies on the window size itself (it's centered).
+</p>
+
+<p>
+  If you start to implement this in Ratatui, you quickly get backed into a
+  corner where you have to calculate the layout before you can draw, but you
+  can't easily calculate the layout until you get to the drawing part:
+</p>
+
+<code lang="rust">
+  <!--
+  // Step 1: Center the area horizontally
+  let [_, area, _] = Layout::horizontal([
+      Constraint::Fill(1),
+      Constraint::Length(/* ughh, expected width? */),
+      Constraint::Fill(1),
+  ])
+  .areas(area);
+
+  // Step 2: Center the area vertically
+  let [_, area, _] = Layout::vertical([
+      Constraint::Fill(1),
+      Constraint::Length(/* ughh, expected height? */),
+      Constraint::Fill(1),
+  ])
+  .areas(area);
+
+  /* drawing happens here */
+  -->
+</code>
+
+<p>
+  Of course, you clearly <i>can</i> precalculate everything by hand:
+</p>
+
+<code lang="rust">
+  <!--
+  let expected_width =
+      // left-right padding:
+      2
+      // name of the longest world or the `go back` button:
+      + worlds
+          .iter()
+          .map(|world| {
+              4 // `[1] `, `[2] ` etc.
+              + world.name.len()
+          })
+          .max()
+          .unwrap()
+          .max(13); // `[esc] go-back`
+
+  let expected_height = worlds.len() + 2;
+
+  // Step 1: Center the area horizontally
+  let [_, area, _] = Layout::horizontal([
+      Constraint::Fill(1),
+      Constraint::Length(expected_width),
+      Constraint::Fill(1),
+  ])
+  .areas(area);
+
+  // Step 2: Center the area vertically
+  let [_, area, _] = Layout::vertical([
+      Constraint::Fill(1),
+      Constraint::Length(expected_height),
+      Constraint::Fill(1),
+  ])
+  .areas(area);
+  -->
+</code>
+
+<p>
+  <ref>
+    https://codeberg.org/pwy/kartoffels/src/commit/9ea866eaf6a1f892f1f30118955c7b45408ecf0d/app/crates/kartoffels-front/src/views/index/play.rs#L72
+  </ref>
+
+  ... it's just that even if you abstract the widgets, the calculations
+  <a>remain a chore</a>.
+</p>
+
+<hr />
+
+<p>
+  So, those were - and still remain - the pain points I have with Ratatui:
+</p>
+
+<ul class="list-compact">
+  <li>
+    diffing feels "unnecessary" and takes "too much" time,
+  </li>
+  <li>
+    laying widgets out feels "like a chore".
+  </li>
+</ul>
+
+<p>
+  What's more, in my specific case:
+</p>
+
+<ul class="list-compact">
+  <li>
+    I don't care about proper Unicode support,
+  </li>
+  <li>
+    I'm fine with better performance at the cost of worse developer experience.
+  </li>
+</ul>
+
+<p>
+  With those in mind and <code>cargo new</code> at my fingertips, would I be
+  able to come up with a better library?
+</p>
+
+<hdr id="wisdom">
+  Wisdom
+</hdr>
+
+<p>
+  Turns out - <i>no</i>! But hey, I've learned a thing or two - let me walk you
+  through a couple of decisions I've made and through my thought process.
+</p>
+
+<hdr id="wisdom-widgets">
+  Wisdom - Widgets
+</hdr>
+
+<p>
+  Since I'd like to avoid repainting unchanged bits of the screen, I've decided
+  that my library cannot use Ratatui's approach of "let's run a function that
+  draws everything" - instead, I went with a widget tree.
+</p>
+
+<p>
+  If you've done a bit of HTML or Swift or Yew or any modern UI library really,
+  you're probably familiar with the concept - instead of describing the
+  interface imperatively, you describe it mostly declaratively, like so:
+</p>
+
+<code lang="rust">
+  <!--
+  fn ui() -> impl ui::Node {
+      ui::column()
+          .with(ui::text("Hello"))
+          .with(ui::text("World"))
+  }
+  -->
+</code>
+
+<p>
+  In practice this can be implemented with a trait:
+</p>
+
+<code lang="rust">
+  <!--
+  pub trait Node { // aka "widget" or "component"
+      fn paint(&mut self, buffer: &mut Buffer, x: u16, y: u16);
+  }
+  -->
+</code>
+
+<p>
+  ... and a couple of types such as:
+</p>
+
+<code lang="rust">
+  <!--
+  pub struct Text {
+      body: String,
+  }
+
+  impl Text {
+      pub fn set(&mut self, body: impl Into<String>) {
+          self.body = body.into();
+      }
+  }
+
+  impl Node for Text {
+      fn paint(&mut self, buffer: &mut Buffer, x: u16, y: u16) {
+          /* draw text to buffer at (x, y) */
+      }
+  }
+  -->
+</code>
+
+<p>
+  Under this design, rendering every frame consists of painting the root node
+  which then recursively paints its children and so on - for instance this
+  screen from before:
+</p>
+
+<figure>
+  <img src="{{ assets }}/play.png" />
+</figure>
+
+<p>
+  ... could be described by this tree (in reality this would be Rust code, of
+  course):
+</p>
+
+<code lang="lisp">
+  <!--
+  (zstack
+    (background)
+    (centered
+      (window "play"
+        (vstack
+          (button "1" "arena")
+          (button "2" "grotta")
+          (line)
+          (button "esc" "go-back")))))
+  -->
+</code>
+
+<p>
+  For convenience, most UI libraries tell you to build a new widget tree every
+  frame - but since we're fine with trading worse developer experience for
+  better performance, we're going to re-use the same tree in-place, just with
+  manually-tracked dirty flags:
+</p>
+
+<code lang="rust">
+  <!--
+  pub struct Text {
+      body: String,
+=     dirty: bool,
+  }
+
+  impl Text {
+      pub fn set(&mut self, body: impl Into<String>) {
+          self.body = body.into();
+=         self.dirty = true;
+      }
+  }
+
+  impl Node for Text {
+      fn paint(&mut self, buffer: &mut Buffer, x: u16, y: u16) {
+=         if !self.dirty {
+=             // Already drawn
+=             return;
+=         }
+
+          /* draw text to buffer at (x, y) */
+
+=         self.dirty = false;
+      }
+  }
+  -->
+</code>
+
+<p>
+  ... aaand hey what's that - this is day zero and we're already cheating!
+</p>
+
+<p>
+  After all, keeping a dirty flag per node <i>is</i> a form of diffing, simply
+  in "node-space" (per each widget) instead of "cell-space" (per each cell).
+</p>
+
+<p>
+  I think diffing limited to nodes is acceptable, though - it's linear in the
+  number of nodes displayed on the screen, it doesn't depend on the screen size
+  itself. So the "cost" would be 9 for the scene above (9 nodes) instead of,
+  say, 128*64 (width * height) if we were to diff terminal cells.
+</p>
+
+<p>
+  Now, does it look good on paper? Quite! So let's get to the nasty parts.
+</p>
+
+<shdr>
+  Reality check: Events
+</shdr>
+
+<p>
+  What about event processing - how can we handle key presses, mouse clicks?
+</p>
+
+<p>
+  In Ratatui this is painfully obvious, you simply check the keyboard and mouse
+  every frame:
+</p>
+
+<code lang="rust">
+  <!--
+  fn should_quit() -> bool {
+      if event::poll(Duration::from_millis(250)).unwrap() {
+          event::read()
+              .unwrap()
+              .as_key_press_event()
+              .is_some_and(|key| key.code == KeyCode::Char('q'))
+      } else {
+          false
+      }
+  }
+  -->
+</code>
+
+<p>
+  But the moment you use a widget tree, the control gets inverted - now the ui
+  library has to somehow <i>call you</i>. You can then choose between callbacks:
+</p>
+
+<code lang="rust">
+  <!--
+  fn quit_btn(on_press: impl FnOnce()) -> impl ui::Node {
+      ui::button("Press Q to quit")
+          .on_key_pressed('q', on_press)
+  }
+  -->
+</code>
+
+<p>
+  ... channels:
+</p>
+
+<code lang="rust">
+  <!--
+  fn quit_btn(tx: mpsc::Sender<()>) -> impl ui::Node {
+      ui::button("Press Q to quit").on_key_pressed('q', move || {
+          _ = tx.send(());
+      })
+  }
+  -->
+</code>
+
+<p>
+  ... or some sort of pretend-algebraic effects:
+</p>
+
+<code lang="rust">
+  <!--
+  enum QuitBtnEvent {
+      Quit,
+  }
+
+  fn quit_btn(tx: mpsc::Sender<()>) -> impl ui::Node<QuitBtnEvent> {
+      ui::button("Press Q to quit")
+          .on_key_pressed('q', QuitBtnEvent::Quit)
+  }
+  -->
+</code>
+
+<p>
+  But none of them compose that well once you have to bundle widgets together:
+</p>
+
+<code lang="rust">
+  <!--
+  fn menu(
+      on_start: impl FnOnce(),
+      on_settings: impl FnOnce(),
+      on_quit: impl FnOnce(),
+  ) -> impl ui::Node {
+      ui::column()
+          .with(start_btn(on_start))
+          .with(settings_btn(on_settings))
+          .with(quit_btn(on_quit))
+  }
+  -->
+</code>
+
+<code lang="rust">
+  <!--
+  enum MenuEvent {
+      Start,
+      Settings,
+      Quit,
+  }
+
+  fn menu() -> impl ui::Node<MenuEffect> {
+      ui::column()
+          .with(
+              start_btn()
+                  .map_effect(|_| MenuEffect::Start)
+          )
+          .with(
+              settings_btn()
+                  .map_effect(|_| MenuEffect::Settings)
+          )
+          .with(
+              quit_btn()
+                  .map_effect(|_| MenuEffect::Quit)
+          )
+  }
+  -->
+</code>
+
+<p>
+  Ick.
+</p>
+
+<p>
+  Using declarative widgets instead of imperative code also spawns a new
+  dimension of problems - state management.
+</p>
+
+<shdr>
+  Reality check: State
+</shdr>
+
+<p>
+  Say, we're writing a to-do app - how do you pass the state from parent nodes
+  to their children?
+</p>
+
+<code lang="rust">
+  <!--
+  fn tasks() -> impl ui::Node {
+      /* okkk, where do i get the list from ?? */
+  }
+  -->
+</code>
+
+<p>
+  Sure, you can pass the list when you create the widget:
+</p>
+
+<code lang="rust">
+  <!--
+  fn tasks(tasks: &[Task]) -> impl ui::Node {
+      /* ... */
+  }
+  -->
+</code>
+
+<p>
+  ... but since we're not rebuilding the entire widget tree every frame, how do
+  you update it?
+</p>
+
+<code lang="rust">
+  <!--
+  enum Event {
+      DeleteSelectedTask,
+  }
+
+  fn menu() -> impl ui::Node<Event> {
+      /* ... */
+  }
+
+  fn tasks<T>(tasks: &[Task]) -> impl ui::Node<T> {
+      /* ... */
+  }
+
+  fn main() {
+      let mut tasks = vec![
+          /* ... */
+      ];
+
+      let ui = Ui::new();
+
+      ui.set_root(
+          ui::column()
+              .with(menu())
+=             .with(tasks(&tasks))
+      );
+
+      loop {
+          ui.paint();
+
+          match ui.react() {
+              Event::DeleteSelectedTask => {
+=                 tasks.remove(/* ... */);
+=                 /* how do you refresh the `tasks()` widget? */
+              }
+          }
+      }
+  }
+  -->
+</code>
+
+<p>
+  <ref>
+    https://github.com/plausiblelabs/lens-rs
+  </ref>
+
+  I've tried to play with <a>lenses</a> where you extend the node's definition
+  to support arbitrary arguments:
+</p>
+
+<code lang="rust">
+  <!--
+  pub trait Node<Arg, Event> {
+      fn paint(&mut self, buffer: &mut Buffer, x: u16, y: u16, arg: &Arg);
+  }
+  -->
+</code>
+
+<p>
+  ... and then you weave them throughout the call stack:
+</p>
+
+<code lang="rust">
+  <!--
+  // Menu doesn't need any arguments, it works for any:
+= fn menu<A>() -> impl ui::Node<A, Event> {
+=     /* ... */
+= }
+
+  // On the other hand, the task list doesn't throw any effect:
+= fn tasks<E>() -> impl ui::Node<[Task], E> {
+=     /* ... */
+= }
+
+  fn main() {
+      let mut tasks = vec![
+          /* ... */
+      ];
+
+      let ui = Ui::new();
+
+      ui.set_root(
+          ui::column()
+              .with(menu())
+              .with(tasks())
+      );
+
+      loop {
+=         ui.paint(&tasks);
+
+          /* ... */
+      }
+  }
+  -->
+</code>
+
+<p>
+  ... but I couldn't figure out any design that would work given anything more
+  complicated than a <code>Hello World!</code> and maybe a single text input.
+</p>
+
+<p>
+  A natural approach would be to keep the state and UI materialized separately:
+</p>
+
+<code lang="rust">
+  <!--
+  fn task(task: &Task) -> impl ui::Node<Event> {
+      /* title, priority, an "open" button etc. */
+  }
+
+  fn main() {
+      // state:
+      let mut tasks = vec![
+          /* ... */
+      ];
+
+      // user interface:
+=     let mut task_nodes = tasks.iter().map(task).collect();
+
+      let ui = Ui::new();
+
+      ui.set_root(
+          ui::column()
+              .with(menu())
+=             .with(list(task_nodes))
+      );
+
+      /* ... */
+  }
+  -->
+</code>
+
+<p>
+  ... but in addition to being memory-heavy, this approach doesn't play with the
+  concept of ownership:
+</p>
+
+<code lang="rust">
+  <!--
+  loop {
+      ui.paint();
+
+      match ui.react() {
+          Event::DeleteSelectedTask => {
+              tasks.remove(/* ... */);
+
+=             // ugh, `task_nodes` has been moved to `ui.set_root()`, it's not
+=             // accessible anymore here:
+=             // task_nodes.remove(/* ... */);
+          }
+      }
+  }
+  -->
+</code>
+
+<p>
+  My initial demos used an <code>Arc&lt;RwLock&lt;...&gt;&gt;</code>:
+</p>
+
+<code lang="rust">
+  <!--
+  fn main() {
+      /* ... */
+
+      let task_nodes = tasks.iter().map(task).collect();
+=     let task_nodes = Arc::new(RwLock::new(task_nodes));
+
+      /* ... */
+
+      ui.set_root(
+          ui::column()
+              .with(menu())
+=             .with(list(task_nodes.clone()))
+      );
+
+      loop {
+          ui.paint();
+
+          match ui.react() {
+              Event::DeleteSelectedTask => {
+                  tasks.remove(/* ... */);
+=                 task_nodes.write().remove(/* ... */);
+              }
+          }
+      }
+  }
+  -->
+</code>
+
+<p>
+  ... but that, in turn, means that you have to lock that <code>RwLock</code>
+  every frame, also not great.
+</p>
+
+<p>
+  <ref>
+    https://github.com/gyscos/cursive
+  </ref>
+
+  <a>Cursive</a> does something else, akin to JavaScript's
+  <code>document.getElementById()</code>, where you can query a widget for a
+  child:
+</p>
+
+<code-title>
+  <a href="https://github.com/gyscos/cursive/blob/27d4a1dbee59b998531688e69356639c16695681/doc/tutorial_3.md?plain=1#L64C1-L72C2">
+    open on GitHub
+  </a>
+</code-title>
+
+<code lang="rust">
+  <!--
+  fn delete_name(s: &mut Cursive) {
+=     let mut select = s.find_name::<SelectView<String>>("select").unwrap();
+      match select.selected_id() {
+          None => s.add_layer(Dialog::info("No name to remove")),
+          Some(focus) => {
+              select.remove_item(focus);
+          }
+      }
+  }
+  -->
+</code>
+
+<p>
+  This solves the ownership issue, but it also makes querying for widgets a
+  fallible operation - if you rename a widget but forget to rename references to
+  it, your code will probably panic or display a spurious error message.
+</p>
+
+<p>
+  What's more, under this design finding widgets takes non-constant time, which
+  could become a performance bottleneck for more complicated views:
+</p>
+
+<figure>
+  <img src="{{ assets }}/bots.png" style="max-width: 512px" />
+</figure>
+
+<shdr>
+  Reality check: Stacking
+</shdr>
+
+<p>
+  On the topic of complicated views, another problem I've stumbled upon was
+  z-stacking - consider:
+</p>
+
+<figure>
+  <img src="{{ assets }}/stacked-1.png" />
+</figure>
+
+<p>
+  If you now press <code>b</code>, a modal will open and cover the map:
+</p>
+
+<figure>
+  <img src="{{ assets }}/stacked-2.png" />
+</figure>
+
+<p>
+  This doesn't pause the game, the map is still getting updated in the
+  background - you can see bots moving and happily stabbing each other behind
+  the window (I mean, not here, since that's just a screenshot, but you know).
+</p>
+
+<p>
+  In terms of the widget-tree, this is something akin to:
+</p>
+
+<code lang="lisp">
+  <!--
+  (zstack
+    (map)
+    (backdrop)
+    (bots-dialog
+      (...)))
+  -->
+</code>
+
+<p>
+  Now, we'd like to avoid diffing, right? So when <code>Map::paint()</code> is
+  called, it needs to somehow know <i>not</i> to overwrite the area that is
+  allocated for <code>BotsDialog</code>.
+</p>
+
+<p>
+  This is plenty problematic, because <code>zstack</code> behaves like:
+</p>
+
+<code lang="rust">
+  <!--
+  pub struct ZStack {
+      nodes: Vec<Box<dyn Node>>,
+  }
+
+  impl Node for ZStack {
+      fn paint(&mut self, /* ... */) {
+          for node in &mut self.nodes {
+              node.paint(/* ... */);
+          }
+      }
+  }
+  -->
+</code>
+
+<p>
+  ... and what we'd need is for <code>Map</code>, the first node on the list,
+  to somehow know where the next nodes are <i>going to</i> paint before they are
+  painted.
+</p>
+
+<p>
+  Let's pretend that we've somehow managed to figure it out, though - another
+  problem is that not all nodes are opaque, some of the nodes behave like
+  shaders, i.e. they just modify whatever is underneath them.
+</p>
+
+<blockquote>
+  <p>
+    my man that's quite complicated for a tui game, are you sure you
+  </p>
+</blockquote>
+
+<p class="text-bold">
+  don't "my man" me here, we're all in this together now
+</p>
+
+<p>
+  Uhm, anyway -- while it sounds spooky, the problem is simple. Compare the
+  previous screenshots:
+</p>
+
+<figure>
+  <img src="{{ assets }}/stacked-1.png" style="max-width: 512px" />
+</figure>
+
+<figure>
+  <img src="{{ assets }}/stacked-2.png" style="max-width: 512px" />
+</figure>
+
+<p>
+  After a window is opened, there's an extra "grayscale" effect applied to
+  whatever lays "underneath" that window - that's called backdrop.
+</p>
+
+<p>
+  If you always render an entire frame from scratch, you can simply iterate
+  through all of the cells and replace their foreground color to gray (or do
+  some kind of interpolation if you want to have a fade in effect or something).
+</p>
+
+<p>
+  But we don't want to generate the entire frame from scratch, we want to be
+  <span class="text-rainbow">incremental</span> - so the backdrop effect has to
+  somewhat know what cells have changed between the current and the previous
+  frame, like:
+</p>
+
+<code lang="rust">
+  <!--
+  impl Node for ZStack {
+      fn paint(&mut self, /* ... */) -> /* ... */ {
+          let mut invalidated_points = HashSet::<(u16, u16)>::new();
+
+          for node in &mut self.nodes {
+              let new_invalidated_points = node.paint(/* ... */, &invalidated_points);
+
+              invalidated.extend(new_invalidated_points);
+          }
+
+          invalidated_points
+      }
+  }
+  -->
+</code>
+
+<p>
+  I don't frequently use memes on my blog, but at this point I realized I was
+  just:
+</p>
+
+<figure>
+  <img src="{{ assets }}/conspiracy.jpg" />
+
+  <figcaption>
+    Charlie Conspiracy (always Sunny In Philidelphia) meme
+  </figcaption>
+</figure>
+
+<shdr>
+  So
+</shdr>
+
+<p>
+  As you can see, all of the options here somehow suuuck - from event processing
+  up to the incremental updates.
+</p>
+
+<p>
+  One of the reasons why I've eventually abandoned my custom tui-ui project was
+  that I was getting increasingly worried that the overhead of managing trees
+  and subtrees and selectors and surfaces and whatnot will be greater than any
+  potential gains I could win by avoiding the diffing.
+</p>
+
+<p>
+  <ref>
+    https://en.wikipedia.org/wiki/Galactic_algorithm
+  </ref>
+
+  A <a>galactic UI algorithm</a>, if you want.
+</p>
+
+<hdr id="wisdom-layouts">
+  Wisdom - Layouts
+</hdr>
+
+<p>
+  On the upside, there is one decision that turned out quite nice - as I said
+  before, one of the problems I've got with Ratatui is that you have to place
+  the widgets by hand:
+</p>
+
+<code lang="rust">
+  <!--
+  Paragraph::new("World")
+      .render(area.offset(Offset { x: 0, y: 1 }), buf);
+  //          ^--------------------------------^
+  -->
+</code>
+
+<p>
+  ... which stands in contrast to, say, Swift:
+</p>
+
+<code lang="swift">
+  <!--
+  var body: some View {
+      VStack {
+          Text("Hello")
+          Text("World")
+      }
+  }
+  -->
+</code>
+
+<p>
+  While I'm not a Swift developer, I would say that I'm Swift-<i>aware</i>, so
+  for my library I've decided to <s>steal</s> borrow a couple of concepts from
+  Swift UI:
+</p>
+
+<ul>
+  <li>
+    <ref>
+      https://developer.apple.com/documentation/swiftui/text
+    </ref>
+
+    a single <a><code>Text</code></a> widget for all-things-text (compared to
+    Ratatui's <code>Span</code> vs <code>Line</code> vs <code>Paragraph</code>),
+  </li>
+
+  <li>
+    <ref>
+      https://developer.apple.com/documentation/swiftui/hstack
+    </ref>
+
+    <a><code>HStack</code></a>, <code>VStack</code>, and <code>ZStack</code> for
+    all-things-placement,
+  </li>
+
+  <li>
+    <ref>
+      https://developer.apple.com/documentation/swiftui/proposedviewsize
+    </ref>
+
+    <a><code>ProposedViewSize</code></a> for-all-things "how do I make widgets
+    talk to each other".
+  </li>
+</ul>
+
+<p>
+  But first things first.
+</p>
+
+<p>
+  Fundamentally, the problem with laying things out is that it's a
+  chicken-and-egg game - that's because from a drawing-node's point of view, an
+  ideal rendering interface would be just:
+</p>
+
+<code lang="rust">
+  <!--
+  pub trait Node {
+      fn paint(&mut self, buffer: &mut Buffer, x: u16, y: u16);
+  }
+  -->
+</code>
+
+<p>
+  But this simplified interface doesn't work with "combinator-nodes" such as:
+</p>
+
+<code lang="rust">
+  <!--
+  pub struct Centered<T> {
+      body: T,
+  }
+
+  impl<T> Node for Centered<T> {
+      fn paint(&mut self, buffer: &mut Buffer, x: u16, y: u16) {
+          /* okk, how do i query `body` for its size? */
+      }
+  }
+  -->
+</code>
+
+<blockquote>
+  <p>
+    let's add a new method, then - <code>size()</code>!
+  </p>
+</blockquote>
+
+<p>
+  Sure:
+</p>
+
+<code lang="rust">
+  <!--
+  pub trait Node {
+      fn size(&self) -> (u16, u16);
+      fn paint(&mut self, buffer: &mut Buffer, x: u16, y: u16);
+  }
+  -->
+</code>
+
+<p>
+  That's cute, but what about nodes that don't inherently have static size? Like
+  a text that wraps - its size depends on the provided width (the narrower you
+  make the node, the longer it's going to be).
+</p>
+
+<p>
+  This means you need something like:
+</p>
+
+<code lang="rust">
+  <!--
+  pub trait Node {
+      fn size(&self, width: u16, height: u16) -> (u16, u16);
+      fn paint(&mut self, buffer: &mut Buffer, x: u16, y: u16);
+  }
+  -->
+</code>
+
+<p>
+  But this, in turn, means that most of the time you're going to be walking your
+  widget tree <i>twice</i> - once to size it and then another time to paint it,
+  even if the inner-widget is already of known size.
+</p>
+
+<p>
+  For instance, if you to had to print a row of non-wrapping text:
+</p>
+
+<code>
+  <!--
+  | first | second | third |
+  -->
+</code>
+
+<p>
+  ... then under the <code>size()</code> approach that would require calling
+  each widget twice:
+</p>
+
+<code>
+  <!--
+  - first.size()
+  - second.size()
+  - third.size()
+  - first.paint()
+  - second.paint()
+  - third.paint()
+  -->
+</code>
+
+<p>
+  ... even though all of the widgets have up-front known sizes and even though
+  we're not centering anything - can we do better?
+</p>
+
+<p>
+  My library's nodes have two main methods, <code>paint()</code> and
+  <code>mount()</code>:
+</p>
+
+<code lang="rust">
+  <!--
+  pub trait Node {
+      fn paint(&mut self, buffer: &mut Buffer, pos: Pos) -> Result<Size, RSize>;
+      fn mount(&mut self, size: Size) -> Option<Size>;
+  }
+  -->
+</code>
+
+<p>
+  Under this design:
+</p>
+
+<ul>
+  <li>
+    <p>
+      when a node has static size (like a box with constant width and height or
+      a text that doesn't wrap), its <code>paint()</code> always returns
+      <code>Ok(ThatStaticSize)</code>,
+    </p>
+  </li>
+  <li>
+    <p>
+      when a node needs help with determining its size, its <code>paint()</code>
+      returns <code>Err</code> with a rough constraint (e.g. <code>width must be
+      between 2..50</code>) - parent is then responsible for calling <code>mount()</code>
+      with a proposed size until the child-node accepts the size via <code>mount()</code>,
+      after which the parent calls <code>paint()</code> again.
+    </p>
+  </li>
+</ul>
+
+<p>
+  So you can imagine <code>paint() = Err</code> as communicating to the parent
+  <code>help, i need to get sized!</code>, which the parent then handles via
+  <code>mount()</code>.
+</p>
+
+<p>
+  This allows to handle the happy case (e.g. a row of sized widgets) without
+  having to walk the tree multiple times, at a small "cache miss" penalty for
+  when the child-node actually needs to get sized (in which case its
+  <code>paint()</code> method would get called twice - but the first time
+  wouldn't draw anything, it would insta-return <code>Err</code>).
+</p>
+
+
+<p class="text-dim">
+  (most parents also cache the size of their childen, in which case a child can
+  make <code>paint() = Err</code> to communicate to the parent that <code>help,
+  i need to get re-sized!</code>, e.g. after you change a text.)
+</p>
+
+<p>
+  Armed with this, I've been able to successfully implement all of the basic
+  combinators like <code>HStack</code> or <code>VStack</code>, and the code
+  turned out only mildly spooky:
+</p>
+
+<p>
+  <a href="https://codeberg.org/pwy/kruci/src/branch/main/src/nodes/stack.rs" />
+</p>
+
+<p>
+  <ref>
+    https://codeberg.org/pwy/kruci/src/branch/main/tests/acc.rs
+  </ref>
+
+  ... and hey, it's <a>tested</a>!
+</p>
+
+<hdr id="summary">
+  Summary
+</hdr>
+
+<p>
+  As I said, I've eventually abandoned the project - for the most part, I've
+  just realized that I need to pick my fights better.
+</p>
+
+<p>
+  There's no pressure for kartoffels to have hyper-optimized user interface,
+  Ratatui is <i>good enough</i> - as it stands, the game does not have any
+  performance issues. The time I've sacrificed to pursue this user inteface
+  experiment could've been spent better actually improving the game, developing
+  new challenges and whatnot (optimizing Ratatui, even).
+</p>
+
+<p>
+  Of course, both the game itself and this UI experiment are nothing more than
+  side projects, <i>both</i> are written out of fun - so you well could argue:
+  who cares, why bother being a project manager for yourself? Why bother
+  creating a game on a hard mode, with server-rendered interface?
+</p>
+
+<p>
+  I guess I'd just like to see far I can get with this idea. Many people wrote
+  to me that being able to just ssh into the game is a nice quality of life
+  thingie, so I'd like to continue with that as the "core design choice" and
+  see what problems unfold.
+</p>
+
+<p>
+  <ref>
+    https://pwy.io/posts/kartoffels-v0.7/
+  </ref>
+
+  Sometimes in pursuing a larger goal I find myself lost in a sea of seemingly
+  small, unlit corridors that I feel I need to explore - sometimes I do and it
+  turns out good (<a>migrating from 64-bit RISC-V to 32-bit RISC-V</a> was a
+  good choice), but sometimes you just have to push the brakes and roll back.
+</p>
+
+<p>
+  I think it's okay to both explore and to give up, other paths await.
+</p>
+
+<p>
+  <a href="https://codeberg.org/pwy/kruci" />
+</p>
