@@ -114,6 +114,7 @@ let
             <meta property="og:image" content="https://pwy.io/favicon.png">
             <meta property="og:site_name" content="pwy.io">
             <meta property="og:title" content="${post.title}">
+            <meta property="og:description" content="${post.description}">
             <meta property="og:type" content="article">
             <meta property="og:url" content="https://pwy.io/posts/${postId}">
 
