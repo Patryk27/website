@@ -3,6 +3,10 @@
   body = builtins.readFile ./body.html;
   assets = ./assets;
 
+  description = ''
+    ... and why signed distance functions are cool!
+  '';
+
   tags = [
     "ical"
     "rust"

@@ -3,6 +3,11 @@
   body = builtins.readFile ./body.html;
   assets = ./assets;
 
+  description = ''
+    Graphviz is a software that renders graphs, Factorio is a game in which you
+    build and maintain factories - can both complement each other?
+  '';
+
   tags = [
     "cursed"
     "dot"

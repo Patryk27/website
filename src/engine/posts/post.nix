@@ -119,6 +119,7 @@ let
 
             <meta name="twitter:card" content="summary">
             <meta name="twitter:title" content="${post.title}">
+            <meta name="twitter:description" content="${post.description}">
           '';
 
           body = ''

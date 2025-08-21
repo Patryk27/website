@@ -3,6 +3,10 @@
   body = builtins.readFile ./body.html;
   assets = ./assets;
 
+  description = ''
+    What happens when you combine neural networks with genetic algorithms?
+  '';
+
   tags = [
     "genetic-algorithm"
     "neural-network"
