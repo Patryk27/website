@@ -67,6 +67,14 @@ figure {
 
   img {
     max-width: 100%;
+
+    @media (max-width: 992px) {
+      // Sometimes vertical images in articles have their own `max-width` to
+      // account for the funny aspect ratio. This custom `max-width` should
+      // apply only on desktops, because otherwise - on mobiles - the image
+      // might cause the container to overflow.
+      max-width: 100% !important;
+    }
   }
 
   &.sketch {
