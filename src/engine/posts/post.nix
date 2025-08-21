@@ -117,8 +117,8 @@ let
             <meta property="og:type" content="article">
             <meta property="og:url" content="https://pwy.io/posts/${postId}">
 
-            <meta property="twitter:card" content="summary">
-            <meta property="twitter:title" content="${post.title}">
+            <meta name="twitter:card" content="summary">
+            <meta name="twitter:title" content="${post.title}">
           '';
 
           body = ''
