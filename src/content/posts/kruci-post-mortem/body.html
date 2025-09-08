@@ -892,7 +892,7 @@
       Quit,
   }
 
-  fn quit_btn(tx: mpsc::Sender<()>) -> impl ui::Node<QuitBtnEvent> {
+  fn quit_btn() -> impl ui::Node<QuitBtnEvent> {
       ui::button("Press Q to quit")
           .on_key_pressed('q', QuitBtnEvent::Quit)
   }
