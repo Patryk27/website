@@ -10,9 +10,7 @@ let
 
   tags = toString (
     map (tag: ''
-      <a class="talk-meta-tag" href="/tags/${tag}">
-        #${tag}
-      </a>
+      <span>#</span><a class="talk-meta-tag" href="/tags/${tag}">${tag}</a>
     '') talk.tags
   );
 

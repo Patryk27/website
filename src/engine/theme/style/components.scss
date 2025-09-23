@@ -100,7 +100,7 @@
 .post-meta-time,
 .talk-meta-time {
   display: inline-block;
-  margin-top: 0.25em;
+  margin-top: 0.3em;
 
   @media print, (min-width: 992px) {
     margin-top: 0;
@@ -110,12 +110,14 @@
 .post-meta-tags,
 .talk-meta-tags,
 .talk-meta-resources {
-  margin-left: 0.5em;
-  padding-left: 0.7em;
-  border-left: 1px solid $body-fg-secondary;
+  margin-top: 0.25em;
 
   @media print, (min-width: 992px) {
     display: inline-block;
+    margin-top: 0;
+    margin-left: 0.5em;
+    padding-left: 0.7em;
+    border-left: 1px solid $body-fg-secondary;
   }
 }
 
