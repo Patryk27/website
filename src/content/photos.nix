@@ -32,7 +32,7 @@
   '';
 
   "20200530.droplets.jpg" = ''
-    Sweaty leaves.
+    Sweaty grass.
   '';
 
   "20200530.leaf.jpg" = ''
