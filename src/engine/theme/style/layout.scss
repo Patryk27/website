@@ -135,12 +135,12 @@ nav {
       padding: 0.42em 0.65em;
       margin: 0 0.1em;
       font-size: 0.9em;
+      font-family: $code-font;
 
       @media print, (min-width: 992px) {
         width: 90px;
         margin: 0 0.2em;
         padding: 0.5em 1em;
-        font-size: 1em;
       }
     }
 

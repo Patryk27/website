@@ -64,9 +64,9 @@ let
     utils = import ./engine/utils.nix fw;
   };
 
-  contact = import ./engine/contact.nix fw;
   feed = import ./engine/feed.nix fw;
   index = import ./engine/index.nix fw;
+  photos = import ./engine/photos.nix fw;
   posts = import ./engine/posts.nix fw;
   tags = import ./engine/tags.nix fw;
   talks = import ./engine/talks.nix fw;
@@ -87,12 +87,12 @@ pkgs.symlinkJoin {
         path = index;
       }
       {
-        name = "rev";
-        path = pkgs.writeText "rev" rev;
+        name = "photos";
+        path = photos;
       }
       {
-        name = "contact";
-        path = contact;
+        name = "rev";
+        path = pkgs.writeText "rev" rev;
       }
       {
         name = "posts";

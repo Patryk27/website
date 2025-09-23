@@ -1,6 +1,8 @@
 fw:
 
 let
+  inherit (fw.pkgs) lib;
+
   objects =
     let
       render =
@@ -25,7 +27,7 @@ let
         };
 
     in
-    map render fw.content.objects;
+    map render (lib.lists.take 5 fw.content.objects);
 
 in
 fw.components.page {
@@ -34,13 +36,21 @@ fw.components.page {
   layout = "index";
 
   body = ''
-    ${fw.content.meta.intro}
+    ${fw.content.meta.about}
     ${fw.content.meta.contact}
 
     <hr>
 
+    <h2 style="margin-bottom: 1em">
+      Latest publications
+    </h2>
+
     <section class="posts talks">
       ${toString objects}
     </section>
+
+    <p class="text-dim">
+      (see more <a href="/posts">posts</a> and <a href="/talks">talks</a>)
+    </p>
   '';
 }

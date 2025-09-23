@@ -32,8 +32,8 @@ let
           title = "~/tags";
         }
         {
-          path = "/contact";
-          title = "~/contact";
+          path = "/photos";
+          title = "~/photos";
         }
       ];
 
