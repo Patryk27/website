@@ -140,7 +140,7 @@
   '';
 
   "20250825.triangel.jpg" = ''
-    Chałka and my friend on a trip to Jämtlandstriangeln.
+    Chałka and my friend on a trip in Jämtlandstriangeln.
   '';
 
   "20250919.water.jpg" = ''
