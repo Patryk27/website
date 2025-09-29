@@ -146,4 +146,8 @@
   "20250919.water.jpg" = ''
     Bridge somewhere between Sundsvall and Sörfors, calm water below it.
   '';
+
+  "20250929.aurora.jpg" = ''
+    Aurora as seen next to my apartment building; Sundsvall.
+  '';
 }
