@@ -8,6 +8,7 @@
     <item>
       <title>Hello, World!</title>
       <link>https://pwy.io/posts/hello-world</link>
+      <description><![CDATA[This is my first post ~~ "fancy!"<br/><br/><a href="https://pwy.io/posts/hello-world">https://pwy.io/posts/hello-world</a>]]></description>
       <guid>https://pwy.io/posts/hello-world</guid>
       <pubDate>Wed, 14 Mar 2018 00:00:00 +0000</pubDate>
     </item>

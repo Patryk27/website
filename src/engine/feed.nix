@@ -20,6 +20,7 @@ let
       type = "post";
       id = id;
       title = post.title;
+      description = post.description;
       date = post.publishedAt;
     };
 

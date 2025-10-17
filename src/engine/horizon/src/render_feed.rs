@@ -84,6 +84,7 @@ enum Object {
         id: String,
         title: String,
         date: Date,
+        description: String,
     },
     Talk {
         id: String,
@@ -95,15 +96,26 @@ enum Object {
 impl Object {
     fn into_feed(self) -> Item {
         match self {
-            Object::Post { id, title, date } => {
+            Object::Post {
+                id,
+                title,
+                description,
+                date,
+            } => {
                 let link = format!("https://pwy.io/posts/{id}");
 
                 let guid =
                     GuidBuilder::default().value(&link).permalink(true).build();
 
+                let description = format!(
+                    r#"{}<br/><br/><a href="{link}">{link}</a>"#,
+                    description.trim(),
+                );
+
                 ItemBuilder::default()
                     .title(title)
                     .link(link)
+                    .description(description)
                     .guid(guid)
                     .pub_date(date.into_chrono().to_rfc2822())
                     .build()
