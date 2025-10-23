@@ -150,4 +150,8 @@
   "20250929.aurora.jpg" = ''
     Aurora as seen next to my apartment building; Sundsvall.
   '';
+
+  "20251023.building.jpg" = ''
+    Some building next to where I live; Sundsvall.
+  '';
 }
