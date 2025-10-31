@@ -50,7 +50,7 @@ fw.components.page {
     </section>
 
     <p class="text-dim">
-      (see more <a href="/posts">posts</a> and <a href="/talks">talks</a>)
+      (see all <a href="/posts">posts</a> and <a href="/talks">talks</a>)
     </p>
   '';
 }
