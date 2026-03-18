@@ -154,4 +154,8 @@
   "20251023.building.jpg" = ''
     Some building next to where I live; Sundsvall.
   '';
+
+  "20260310.stars.jpg" = ''
+    Night sky over Kvissleby, Sweden.
+  '';
 }
