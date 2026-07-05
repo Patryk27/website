@@ -6368,10 +6368,15 @@
   =             let response = animal.brain.propagate(vision);
     
                 // ---
+                // Remap response from 0.0 .. infinity to -1.0 ..= 1.0.
+  =             let speed = response[0].clamp(0.0, 2.0) - 1.0;
+  =             let rotation = response[1].clamp(0.0, 2.0) - 1.0;
+
+                // ---
                 // | Limits number to given range.
-                // -------------------- v---v
-  =             let speed = response[0].clamp(-SPEED_ACCEL, SPEED_ACCEL);
-  =             let rotation = response[1].clamp(-ROTATION_ACCEL, ROTATION_ACCEL);
+                // -------------- v---v
+  =             let speed = speed.clamp(-SPEED_ACCEL, SPEED_ACCEL);
+  =             let rotation = rotation.clamp(-ROTATION_ACCEL, ROTATION_ACCEL);
     
                 // Our speed & rotation here are *relative* - that is: when
                 // they are equal to zero, what the brain says is "keep
