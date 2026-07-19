@@ -1,6 +1,10 @@
 {
   "20180412.gas.jpg" = ''
-    Gas burning inside a boiler; taken in my apartment in Kraków.
+    Gas burning inside a boiler; Kraków.
+  '';
+
+  "20180916.lamp.jpg" = ''
+    Lampshade; Kraków.
   '';
 
   "20191114.animal.jpg" = ''
