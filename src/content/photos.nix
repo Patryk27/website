@@ -7,6 +7,22 @@
     Lampshade; Kraków.
   '';
 
+  "20181007.leaf.jpg" = ''
+    Discoloured leaf.
+  '';
+
+  "20181007.rose.jpg" = ''
+    Noisy rose.
+  '';
+
+  "20181021.bushes.jpg" = ''
+    Bushes behind a crate.
+  '';
+
+  "20181026.lava.jpg" = ''
+    Lava in lava lamp.
+  '';
+
   "20191114.animal.jpg" = ''
     A ladybird-like insect sitting on top of a leaf; Kraków.
   '';
