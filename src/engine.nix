@@ -60,6 +60,7 @@ let
     };
 
     components = import ./engine/components.nix fw;
+    gallery = import ./engine/gallery.nix fw;
     horizon = import ./engine/horizon.nix fw;
     utils = import ./engine/utils.nix fw;
   };

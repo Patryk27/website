@@ -18,7 +18,7 @@ in
 ''
   <article class="talk">
     <h3 class="talk-title">
-      ${if talk ? link then ''<a href="${talk.link}">${talk.title}</a>'' else ''${talk.title}''}
+      ${if talk ? link then ''<a href="${talk.link}">${talk.title}</a>'' else "${talk.title}"}
     </h3>
 
     <div class="talk-meta">

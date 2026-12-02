@@ -64,7 +64,7 @@
   '';
 
   "20200816.apartment.jpg" = ''
-    My apartment during the night, illuminated by a lamp in a corner; Wrocław.
+    My apartment during the night, illuminated by a lamp in a corner.
   '';
 
   "20200828.focus.jpg" = ''
@@ -152,7 +152,7 @@
   '';
 
   "20230419.monstera.jpg" = ''
-    Monstera deliciosa as seen from below; taken in my apartment in Wrocław.
+    Monstera deliciosa as seen from below; Wrocław.
   '';
 
   "20250519.footbridge.jpg" = ''
