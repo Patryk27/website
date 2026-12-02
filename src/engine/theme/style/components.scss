@@ -165,8 +165,6 @@
   }
 }
 
-.post-meta-tags,
-.talk-meta-tags,
 .talk-meta-resources {
   margin-top: 0.25em;
 
@@ -176,17 +174,6 @@
     margin-left: 0.5em;
     padding-left: 0.7em;
     border-left: 1px solid $body-fg-secondary;
-  }
-}
-
-.post-meta-tag,
-.talk-meta-tag {
-  position: relative;
-  top: -1px;
-  white-space: nowrap;
-
-  &:not(:last-child) {
-    margin-right: 0.4em;
   }
 }
 

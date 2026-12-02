@@ -7,13 +7,6 @@
     Vec&lt;usize&gt;?
   '';
 
-  tags = [
-    "memory"
-    "performance"
-    "prices"
-    "rust"
-  ];
-
   publishedAt = {
     y = 2024;
     m = 10;

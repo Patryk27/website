@@ -7,13 +7,6 @@
     Who didn't once want to roll their own user interface toolkit?
   '';
 
-  tags = [
-    "experiment"
-    "post-mortem"
-    "rust"
-    "user-interface"
-  ];
-
   publishedAt = {
     y = 2025;
     m = 8;

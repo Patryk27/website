@@ -1,12 +1,6 @@
 {
   title = "(r)IDE on a (t)IDE with my IDE: Why Emacs + Rust?";
 
-  tags = [
-    "emacs"
-    "meta"
-    "rust"
-  ];
-
   when = {
     y = 2023;
     m = 6;

@@ -6,13 +6,6 @@
     How do you solve a memory heisenbug?
   '';
 
-  tags = [
-    "memory"
-    "mimalloc"
-    "prices"
-    "rust"
-  ];
-
   publishedAt = {
     y = 2024;
     m = 8;

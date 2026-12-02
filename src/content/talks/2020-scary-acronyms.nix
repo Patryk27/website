@@ -1,10 +1,6 @@
 {
   title = "Scary Acronyms (and Super Creeps): OIBITs, HRTBs and others";
 
-  tags = [
-    "rust"
-  ];
-
   when = {
     y = 2020;
     m = 5;

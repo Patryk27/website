@@ -1,12 +1,6 @@
 {
   title = "Microdosing Rust: Why & How to Get Started with AVR?";
 
-  tags = [
-    "avr"
-    "microcontrollers"
-    "rust"
-  ];
-
   when = {
     y = 2022;
     m = 6;

@@ -1,11 +1,6 @@
 {
   title = "Doomé: What we didn’t know we didn’t know";
 
-  tags = [
-    "gamedev"
-    "rust"
-  ];
-
   when = {
     y = 2022;
     m = 12;

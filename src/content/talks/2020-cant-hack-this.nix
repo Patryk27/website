@@ -1,10 +1,6 @@
 {
   title = "Can’t Hack This: A hard-headed introduction to Nix";
 
-  tags = [
-    "nix"
-  ];
-
   when = {
     y = 2020;
     m = 7;

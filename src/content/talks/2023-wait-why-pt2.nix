@@ -1,10 +1,6 @@
 {
   title = "wait, why (??): Surprising corners of Rust - part 2";
 
-  tags = [
-    "rust"
-  ];
-
   when = {
     y = 2023;
     m = 10;

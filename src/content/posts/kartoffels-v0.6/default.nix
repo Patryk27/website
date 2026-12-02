@@ -8,14 +8,6 @@
     implement a firmware for it - what's changed in v0.6?
   '';
 
-  tags = [
-    "gamedev"
-    "kartoffels"
-    "release"
-    "riscv"
-    "rust"
-  ];
-
   publishedAt = {
     y = 2024;
     m = 11;

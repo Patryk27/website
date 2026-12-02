@@ -28,10 +28,6 @@ let
           title = "~/talks";
         }
         {
-          path = "/tags";
-          title = "~/tags";
-        }
-        {
           path = "/photos";
           title = "~/photos";
         }

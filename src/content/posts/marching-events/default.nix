@@ -7,11 +7,6 @@
     ... and why signed distance functions are cool!
   '';
 
-  tags = [
-    "ical"
-    "rust"
-  ];
-
   publishedAt = {
     y = 2025;
     m = 4;

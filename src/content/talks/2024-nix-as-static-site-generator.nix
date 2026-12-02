@@ -1,11 +1,6 @@
 {
   title = "Nix as Static Site Generator for My Blog";
 
-  tags = [
-    "cursed"
-    "nix"
-  ];
-
   when = {
     y = 2024;
     m = 10;

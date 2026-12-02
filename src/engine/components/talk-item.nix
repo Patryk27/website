@@ -8,12 +8,6 @@ let
     map ({ label, link }: ''<a href="${link}">${label}</a>'') talk.resources
   );
 
-  tags = toString (
-    map (tag: ''
-      <span>#</span><a class="talk-meta-tag" href="/tags/${tag}">${tag}</a>
-    '') talk.tags
-  );
-
 in
 ''
   <article class="talk">
@@ -25,17 +19,6 @@ in
       <div class="talk-meta-time">
         ${fw.components.date talk.when} @ ${talk.where}
       </div>
-
-      ${
-        if talk ? tags then
-          ''
-            <div class="talk-meta-tags">
-              ${tags}
-            </div>
-          ''
-        else
-          ""
-      }
 
       ${
         if talk ? resources then

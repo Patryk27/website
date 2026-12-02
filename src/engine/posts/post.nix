@@ -3,43 +3,26 @@ fw: postId:
 let
   post = fw.content.posts.${postId};
 
-  postHeader =
-    let
-      tag = tag: ''
-        <span>#</span><a class="post-meta-tag" href="/tags/${tag}">${tag}</a>
-      '';
+  postHeader = ''
+    <div class="post-header">
+      <h1 class="post-title">
+        ${post.title}
+      </h1>
 
-    in
-    ''
-      <div class="post-header">
-        <h1 class="post-title">
-          ${post.title}
-        </h1>
-
-        <div class="post-meta">
-          ${
-            if post ? publishedAt then
-              ''
-                <div class="post-meta-time">
-                  ${fw.components.date post.publishedAt}
-                </div>
-              ''
-            else
-              ""
-          }
-          ${
-            if post ? tags then
-              ''
-                <div class="post-meta-tags">
-                  ${toString (map tag (post.tags or [ ]))}
-                </div>
-              ''
-            else
-              ""
-          }
-        </div>
+      <div class="post-meta">
+        ${
+          if post ? publishedAt then
+            ''
+              <div class="post-meta-time">
+                ${fw.components.date post.publishedAt}
+              </div>
+            ''
+          else
+            ""
+        }
       </div>
-    '';
+    </div>
+  '';
 
   postSeries' =
     let

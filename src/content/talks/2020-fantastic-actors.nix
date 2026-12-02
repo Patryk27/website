@@ -1,10 +1,6 @@
 {
   title = "Fantastic Actors and Where to Find Them: Actor system from scratch";
 
-  tags = [
-    "rust"
-  ];
-
   when = {
     y = 2020;
     m = 2;

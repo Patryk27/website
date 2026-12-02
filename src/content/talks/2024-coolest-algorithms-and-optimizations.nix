@@ -1,12 +1,6 @@
 {
   title = "Coolest algorithms and optimizations I've used at work";
 
-  tags = [
-    "algorithms"
-    "performance"
-    "rust"
-  ];
-
   when = {
     y = 2024;
     m = 6;

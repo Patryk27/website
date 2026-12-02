@@ -8,13 +8,6 @@
     implement a firmware for it - what's changed in v0.7?
   '';
 
-  tags = [
-    "gamedev"
-    "kartoffels"
-    "release"
-    "rust"
-  ];
-
   publishedAt = {
     y = 2025;
     m = 2;

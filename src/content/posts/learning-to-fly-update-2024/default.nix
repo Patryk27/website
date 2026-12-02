@@ -6,13 +6,6 @@
     What happens when you combine neural networks with genetic algorithms?
   '';
 
-  tags = [
-    "genetic-algorithm"
-    "neural-network"
-    "rust"
-    "webassembly"
-  ];
-
   publishedAt = {
     y = 2024;
     m = 4;

@@ -6,11 +6,6 @@
     Why does the code below compile?
   '';
 
-  tags = [
-    "cursed"
-    "rust"
-  ];
-
   publishedAt = {
     y = 2020;
     m = 10;

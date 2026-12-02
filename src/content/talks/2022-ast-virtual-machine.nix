@@ -1,10 +1,6 @@
 {
   title = "Let's implement a virtual machine! -- from AST to JIT in one hour";
 
-  tags = [
-    "rust"
-  ];
-
   when = {
     y = 2022;
     m = 10;

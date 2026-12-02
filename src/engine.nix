@@ -11,10 +11,6 @@ let
     inherit pkgs theme;
 
     content = content // {
-      tags = builtins.sort builtins.lessThan (
-        lib.lists.unique (lib.lists.flatten (map (obj: obj.tags) fw.content.objects))
-      );
-
       objects =
         let
           mkPost =
@@ -28,7 +24,6 @@ let
                 inherit id;
 
                 type = "post";
-                tags = post.tags or [ ];
                 date = post.publishedAt;
               }
             else
@@ -44,7 +39,6 @@ let
               inherit id;
 
               type = "talk";
-              tags = talk.tags or [ ];
               date = talk.when;
             };
 
@@ -55,8 +49,6 @@ let
 
         in
         builtins.sort (a: b: fw.utils.dateLt b.date a.date) (posts ++ talks);
-
-      findObjectsByTag = tag: builtins.filter (obj: builtins.elem tag obj.tags) fw.content.objects;
     };
 
     components = import ./engine/components.nix fw;
@@ -69,7 +61,6 @@ let
   index = import ./engine/index.nix fw;
   photos = import ./engine/photos.nix fw;
   posts = import ./engine/posts.nix fw;
-  tags = import ./engine/tags.nix fw;
   talks = import ./engine/talks.nix fw;
   theme = import ./engine/theme.nix fw;
 
@@ -100,10 +91,6 @@ pkgs.symlinkJoin {
         path = posts;
       }
       {
-        name = "tags";
-        path = tags;
-      }
-      {
         name = "talks";
         path = talks;
       }
@@ -112,5 +99,6 @@ pkgs.symlinkJoin {
         path = theme.drv;
       }
     ])
-  ] ++ [ content.static ];
+  ]
+  ++ [ content.static ];
 }

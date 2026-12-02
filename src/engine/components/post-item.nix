@@ -4,12 +4,6 @@ fw:
 let
   post = fw.content.posts.${postId};
 
-  tags = toString (
-    map (tag: ''
-      <span>#</span><a class="post-meta-tag" href="/tags/${tag}">${tag}</a>
-    '') post.tags
-  );
-
 in
 ''
   <article class="post">
@@ -23,17 +17,6 @@ in
       <div class="post-meta-time">
         ${fw.components.date post.publishedAt}
       </div>
-
-      ${
-        if post ? tags then
-          ''
-            <div class="post-meta-tags">
-              ${tags}
-            </div>
-          ''
-        else
-          ""
-      }
     </div>
 
     <div class="post-description">

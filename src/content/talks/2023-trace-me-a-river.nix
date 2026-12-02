@@ -1,11 +1,6 @@
 {
   title = "Trace Me a River: Computing stuff on GPU using Rust";
 
-  tags = [
-    "gpu"
-    "rust"
-  ];
-
   when = {
     y = 2023;
     m = 11;
