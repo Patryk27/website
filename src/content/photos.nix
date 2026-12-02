@@ -178,4 +178,22 @@
   "20260310.stars.jpg" = ''
     Night sky over Kvissleby, Sweden.
   '';
+
+  "20261127.mountain.jpg" = ''
+    Mountain nearby Tromsø.
+
+    <a href="https://immich.pwy.io/share/lpAAkfS84MEOxxf1I8rTARPZhiokclKL3BpF9kNBIyLB3wblJDEZsL9CqZIUeu6g_Pk">(see album)</a>
+  '';
+
+  "20261127.turbines.jpg" = ''
+    Turbines nearby Tromsø.
+
+    <a href="https://immich.pwy.io/share/lpAAkfS84MEOxxf1I8rTARPZhiokclKL3BpF9kNBIyLB3wblJDEZsL9CqZIUeu6g_Pk">(see album)</a>
+  '';
+
+  "20261127.sommaroy.jpg" = ''
+    Sommarøy.
+
+    <a href="https://immich.pwy.io/share/lpAAkfS84MEOxxf1I8rTARPZhiokclKL3BpF9kNBIyLB3wblJDEZsL9CqZIUeu6g_Pk">(see album)</a>
+  '';
 }

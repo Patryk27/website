@@ -13,6 +13,9 @@ let
     photoFile:
     let
       photoDescription = fw.content.photos."${photoFile}";
+      photoParagraphs = lib.strings.splitString "\n\n" (lib.strings.trim photoDescription);
+      photoAlt = builtins.head photoParagraphs;
+      photoExtra = lib.strings.concatStringsSep "\n\n" (builtins.tail photoParagraphs);
 
       photoFileName' = lib.strings.splitString "." photoFile;
       photoFileName = (builtins.elemAt photoFileName' 0) + "." + (builtins.elemAt photoFileName' 1);
@@ -26,13 +29,14 @@ let
         <a href="${photoLink}">
           <img
             src="${photoThumbLink}"
-            alt="${lib.strings.trim photoDescription}"
+            alt="${lib.escapeXML photoAlt}"
             loading="lazy" />
         </a>
 
         <figcaption>
-          ${photoDescription}
+          ${photoAlt}
           ${fw.components.date (getPhotoDate photoFile)}
+          ${lib.optionalString (photoExtra != "") "· ${photoExtra}"}
         </figcaption>
       </figure>
     '';
