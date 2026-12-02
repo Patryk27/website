@@ -176,7 +176,7 @@
   '';
 
   "20260310.stars.jpg" = ''
-    Night sky over Kvissleby, Sweden.
+    Night sky over Kvissleby.
   '';
 
   "20261127.mountain.jpg" = ''
