@@ -1,199 +1,391 @@
-{
-  "20180412.gas.jpg" = ''
-    Gas burning inside a boiler; Kraków.
-  '';
+[
+  {
+    file = "20261127.sommaroy.jpg";
 
-  "20180916.lamp.jpg" = ''
-    Lampshade; Kraków.
-  '';
+    description = ''
+      Sommarøy.
 
-  "20181007.leaf.jpg" = ''
-    Discoloured leaf.
-  '';
+      <a href="https://immich.pwy.io/share/lpAAkfS84MEOxxf1I8rTARPZhiokclKL3BpF9kNBIyLB3wblJDEZsL9CqZIUeu6g_Pk">(see album)</a>
+    '';
+  }
 
-  "20181007.rose.jpg" = ''
-    Noisy rose.
-  '';
+  {
+    file = "20261127.turbines.jpg";
 
-  "20181021.bushes.jpg" = ''
-    Bushes behind a crate.
-  '';
+    description = ''
+      Turbines nearby Tromsø.
 
-  "20181026.lava.jpg" = ''
-    Lava in lava lamp.
-  '';
+      <a href="https://immich.pwy.io/share/lpAAkfS84MEOxxf1I8rTARPZhiokclKL3BpF9kNBIyLB3wblJDEZsL9CqZIUeu6g_Pk">(see album)</a>
+    '';
+  }
 
-  "20191114.animal.jpg" = ''
-    A ladybird-like insect sitting on top of a leaf; Kraków.
-  '';
+  {
+    file = "20261127.mountain.jpg";
 
-  "20191114.leaves.jpg" = ''
-    Bunch of leaves (bush of leaves?); Kraków.
-  '';
+    description = ''
+      Mountain nearby Tromsø.
 
-  "20191127.leaf.jpg" = ''
-    Leaf submerged in a rainbow; Lędziny.
-  '';
+      <a href="https://immich.pwy.io/share/lpAAkfS84MEOxxf1I8rTARPZhiokclKL3BpF9kNBIyLB3wblJDEZsL9CqZIUeu6g_Pk">(see album)</a>
+    '';
+  }
 
-  "20200301.apartment.jpg" = ''
-    My apartment in Wrocław, teddy bear reflecting off of the TV.
-  '';
+  {
+    file = "20260310.stars.jpg";
 
-  "20200323.dafne.jpg" = ''
-    Dafne laying on a floor.
-  '';
+    description = ''
+      Night sky over Kvissleby.
+    '';
+  }
 
-  "20200409.leaves.jpg" = ''
-    Close-up of autumn leaves.
-  '';
+  {
+    file = "20251023.building.jpg";
 
-  "20200525.sand.jpg" = ''
-    An insect marching across Pustynia Błędowska.
-  '';
+    description = ''
+      Some building next to where I live; Sundsvall.
+    '';
+  }
 
-  "20200530.droplets.jpg" = ''
-    Sweaty grass.
-  '';
+  {
+    file = "20250929.aurora.jpg";
 
-  "20200530.leaf.jpg" = ''
-    A partially-eaten leaf.
-  '';
+    description = ''
+      Aurora as seen next to my apartment building; Sundsvall.
+    '';
+  }
 
-  "20200722.crow.jpg" = ''
-    Crow that me and my wife had as a temporary shelter; Wrocław.
-  '';
+  {
+    file = "20250919.water.jpg";
 
-  "20200816.apartment.jpg" = ''
-    My apartment during the night, illuminated by a lamp in a corner.
-  '';
+    description = ''
+      Bridge somewhere between Sundsvall and Sörfors, calm water below it.
+    '';
+  }
 
-  "20200828.focus.jpg" = ''
-    Me holding Dafne, out of focus; Gdańsk.
-  '';
+  {
+    file = "20250825.triangel.jpg";
 
-  "20200829.leaf.jpg" = ''
-    Leaf sleeping upside-down; Wrocław.
-  '';
+    description = ''
+      Chałka and my friend on a trip in Jämtlandstriangeln.
+    '';
+  }
 
-  "20200903.moth.jpg" = ''
-    Moth chilling on a wall; Wrocław.
-  '';
+  {
+    file = "20250519.footbridge.jpg";
 
-  "20201008.puddle.jpg" = ''
-    Gray puddle, daisy flower swimming in it; Wrocław.
-  '';
+    description = ''
+      Footbridge in Alnö, Chałka standing on it.
+    '';
+  }
 
-  "20201008.walk.jpg" = ''
-    Me (holding camera), my wife, and Dafne on a walk; Wrocław.
-  '';
+  {
+    file = "20230419.monstera.jpg";
 
-  "20201024.ladybird.jpg" = ''
-    Ladybird, lost in a kitchen; Wrocław.
-  '';
+    description = ''
+      Monstera deliciosa as seen from below; Wrocław.
+    '';
+  }
 
-  "20201030.rain.jpg" = ''
-    Street lamp behind a rain-tinted window; Wrocław.
-  '';
+  {
+    file = "20230419.chalka.jpg";
 
-  "20201108.tree.jpg" = ''
-    Bushy tree in a park; Wrocław.
-  '';
+    description = ''
+      Chałka laying on a windowsill.
+    '';
+  }
 
-  "20201108.walk.jpg" = ''
-    My wife and Dafne in a park; Wrocław.
-  '';
+  {
+    file = "20220327.shadow.jpg";
 
-  "20201220.floating.jpg" = ''
-    Dust floating over an Aeropress; Wrocław.
-  '';
+    description = ''
+      My shadow cast on a wall; Wrocław.
+    '';
+  }
 
-  "20210121.dafne.jpg" = ''
-    Dafne's head, pensive; Wrocław.
-  '';
+  {
+    file = "20210905.text.jpg";
 
-  "20210206.yerba.jpg" = ''
-    Green yerba mate in a red matero; Wrocław.
-  '';
+    description = ''
+      Text engraved in a castle wall; Öland.
+    '';
+  }
 
-  "20210214.top.jpg" = ''
-    Top of Ślęża during winter; Wrocław.
-  '';
+  {
+    file = "20210829.sleeping-mushroom.jpg";
 
-  "20210215.rose.jpg" = ''
-    Two roses, half of them out of focus; Wrocław.
-  '';
+    description = ''
+      Mushroom sleeping in a forest; Sweden.
+    '';
+  }
 
-  "20210222.chair.jpg" = ''
-    Chair lost in a forest; Wrocław.
-  '';
+  {
+    file = "20210829.double-mushroom.jpg";
 
-  "20210825.coast.jpg" = ''
-    Coast of southern Sweden in autumn.
-  '';
+    description = ''
+      Mushroom covered with even more mushroom; Sweden.
+    '';
+  }
 
-  "20210829.double-mushroom.jpg" = ''
-    Mushroom covered with even more mushroom; Sweden.
-  '';
+  {
+    file = "20210825.coast.jpg";
 
-  "20210829.sleeping-mushroom.jpg" = ''
-    Mushroom sleeping in a forest; Sweden.
-  '';
+    description = ''
+      Coast of southern Sweden in autumn.
+    '';
+  }
 
-  "20210905.text.jpg" = ''
-    Text engraved in a castle wall; Öland.
-  '';
+  {
+    file = "20210222.chair.jpg";
 
-  "20220327.shadow.jpg" = ''
-    My shadow cast on a wall; Wrocław.
-  '';
+    description = ''
+      Chair lost in a forest; Wrocław.
+    '';
+  }
 
-  "20230419.chalka.jpg" = ''
-    Chałka laying on a windowsill.
-  '';
+  {
+    file = "20210215.rose.jpg";
 
-  "20230419.monstera.jpg" = ''
-    Monstera deliciosa as seen from below; Wrocław.
-  '';
+    description = ''
+      Two roses, half of them out of focus; Wrocław.
+    '';
+  }
 
-  "20250519.footbridge.jpg" = ''
-    Footbridge in Alnö, Chałka standing on it.
-  '';
+  {
+    file = "20210214.top.jpg";
 
-  "20250825.triangel.jpg" = ''
-    Chałka and my friend on a trip in Jämtlandstriangeln.
-  '';
+    description = ''
+      Top of Ślęża during winter; Wrocław.
+    '';
+  }
 
-  "20250919.water.jpg" = ''
-    Bridge somewhere between Sundsvall and Sörfors, calm water below it.
-  '';
+  {
+    file = "20210206.yerba.jpg";
 
-  "20250929.aurora.jpg" = ''
-    Aurora as seen next to my apartment building; Sundsvall.
-  '';
+    description = ''
+      Green yerba mate in a red matero; Wrocław.
+    '';
+  }
 
-  "20251023.building.jpg" = ''
-    Some building next to where I live; Sundsvall.
-  '';
+  {
+    file = "20210121.dafne.jpg";
 
-  "20260310.stars.jpg" = ''
-    Night sky over Kvissleby.
-  '';
+    description = ''
+      Dafne's head, pensive; Wrocław.
+    '';
+  }
 
-  "20261127.mountain.jpg" = ''
-    Mountain nearby Tromsø.
+  {
+    file = "20201220.floating.jpg";
 
-    <a href="https://immich.pwy.io/share/lpAAkfS84MEOxxf1I8rTARPZhiokclKL3BpF9kNBIyLB3wblJDEZsL9CqZIUeu6g_Pk">(see album)</a>
-  '';
+    description = ''
+      Dust floating over an Aeropress; Wrocław.
+    '';
+  }
 
-  "20261127.turbines.jpg" = ''
-    Turbines nearby Tromsø.
+  {
+    file = "20201108.walk.jpg";
 
-    <a href="https://immich.pwy.io/share/lpAAkfS84MEOxxf1I8rTARPZhiokclKL3BpF9kNBIyLB3wblJDEZsL9CqZIUeu6g_Pk">(see album)</a>
-  '';
+    description = ''
+      My wife and Dafne in a park; Wrocław.
+    '';
+  }
 
-  "20261127.sommaroy.jpg" = ''
-    Sommarøy.
+  {
+    file = "20201108.tree.jpg";
 
-    <a href="https://immich.pwy.io/share/lpAAkfS84MEOxxf1I8rTARPZhiokclKL3BpF9kNBIyLB3wblJDEZsL9CqZIUeu6g_Pk">(see album)</a>
-  '';
-}
+    description = ''
+      Bushy tree in a park; Wrocław.
+    '';
+  }
+
+  {
+    file = "20201030.rain.jpg";
+
+    description = ''
+      Street lamp behind a rain-tinted window; Wrocław.
+    '';
+  }
+
+  {
+    file = "20201024.ladybird.jpg";
+
+    description = ''
+      Ladybird, lost in a kitchen; Wrocław.
+    '';
+  }
+
+  {
+    file = "20201008.walk.jpg";
+
+    description = ''
+      Me (holding camera), my wife, and Dafne on a walk; Wrocław.
+    '';
+  }
+
+  {
+    file = "20201008.puddle.jpg";
+
+    description = ''
+      Gray puddle, daisy flower swimming in it; Wrocław.
+    '';
+  }
+
+  {
+    file = "20200903.moth.jpg";
+
+    description = ''
+      Moth chilling on a wall; Wrocław.
+    '';
+  }
+
+  {
+    file = "20200829.leaf.jpg";
+
+    description = ''
+      Leaf sleeping upside-down; Wrocław.
+    '';
+  }
+
+  {
+    file = "20200828.focus.jpg";
+
+    description = ''
+      Me holding Dafne, out of focus; Gdańsk.
+    '';
+  }
+
+  {
+    file = "20200816.apartment.jpg";
+
+    description = ''
+      My apartment during the night, illuminated by a lamp in a corner.
+    '';
+  }
+
+  {
+    file = "20200722.crow.jpg";
+
+    description = ''
+      Crow that me and my wife had as a temporary shelter; Wrocław.
+    '';
+  }
+
+  {
+    file = "20200530.leaf.jpg";
+
+    description = ''
+      A partially-eaten leaf.
+    '';
+  }
+
+  {
+    file = "20200530.droplets.jpg";
+
+    description = ''
+      Sweaty grass.
+    '';
+  }
+
+  {
+    file = "20200525.sand.jpg";
+
+    description = ''
+      An insect marching across Pustynia Błędowska.
+    '';
+  }
+
+  {
+    file = "20200409.leaves.jpg";
+
+    description = ''
+      Close-up of autumn leaves.
+    '';
+  }
+
+  {
+    file = "20200323.dafne.jpg";
+
+    description = ''
+      Dafne laying on a floor.
+    '';
+  }
+
+  {
+    file = "20200301.apartment.jpg";
+
+    description = ''
+      My apartment in Wrocław, teddy bear reflecting off of the TV.
+    '';
+  }
+
+  {
+    file = "20191127.leaf.jpg";
+
+    description = ''
+      Leaf submerged in a rainbow; Lędziny.
+    '';
+  }
+
+  {
+    file = "20191114.leaves.jpg";
+
+    description = ''
+      Bunch of leaves (bush of leaves?); Kraków.
+    '';
+  }
+
+  {
+    file = "20191114.animal.jpg";
+
+    description = ''
+      A ladybird-like insect sitting on top of a leaf; Kraków.
+    '';
+  }
+
+  {
+    file = "20181026.lava.jpg";
+
+    description = ''
+      Lava in lava lamp.
+    '';
+  }
+
+  {
+    file = "20181021.bushes.jpg";
+
+    description = ''
+      Bushes behind a crate.
+    '';
+  }
+
+  {
+    file = "20181007.rose.jpg";
+
+    description = ''
+      Noisy rose.
+    '';
+  }
+
+  {
+    file = "20181007.leaf.jpg";
+
+    description = ''
+      Discoloured leaf.
+    '';
+  }
+
+  {
+    file = "20180916.lamp.jpg";
+
+    description = ''
+      Lampshade; Kraków.
+    '';
+  }
+
+  {
+    file = "20180412.gas.jpg";
+
+    description = ''
+      Gas burning inside a boiler; Kraków.
+    '';
+  }
+]

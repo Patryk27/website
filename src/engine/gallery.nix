@@ -4,9 +4,8 @@ let
   inherit (fw.pkgs) lib;
 
   parse =
-    file:
+    { file, description }:
     let
-      description = fw.content.photos.${file};
       paragraphs = lib.strings.splitString "\n\n" (lib.strings.trim description);
 
       name' = lib.strings.splitString "." file;
@@ -30,4 +29,4 @@ let
     };
 
 in
-map parse (builtins.sort (a: b: a > b) (builtins.attrNames fw.content.photos))
+map parse fw.content.photos
