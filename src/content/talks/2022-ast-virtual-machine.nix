@@ -13,11 +13,11 @@
   resources = [
     {
       label = "code (1)";
-      link = "https://codeberg.org/pwy/rast-jit-vm-simple";
+      link = "https://github.com/Patryk27/rast-jit-vm-simple";
     }
     {
       label = "code (2)";
-      link = "https://codeberg.org/pwy/rast-jit-vm";
+      link = "https://github.com/Patryk27/rast-jit-vm";
     }
   ];
 }

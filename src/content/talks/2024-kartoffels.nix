@@ -13,7 +13,7 @@
   resources = [
     {
       label = "code";
-      link = "https://codeberg.org/pwy/kartoffels/";
+      link = "https://github.com/Patryk27/kartoffels/";
     }
   ];
 }

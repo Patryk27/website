@@ -13,7 +13,7 @@
   resources = [
     {
       label = "code";
-      link = "https://codeberg.org/pwy/sdf-playground";
+      link = "https://github.com/Patryk27/sdf-playground";
     }
   ];
 }

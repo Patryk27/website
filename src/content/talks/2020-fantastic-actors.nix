@@ -16,7 +16,7 @@
     }
     {
       label = "codes";
-      link = "https://codeberg.org/pwy/talks/tree/main/2020-fantastic-actors/codes";
+      link = "https://github.com/Patryk27/talks/tree/main/2020-fantastic-actors/codes";
     }
   ];
 }

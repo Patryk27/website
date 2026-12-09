@@ -17,7 +17,7 @@
     }
     {
       label = "codes";
-      link = "https://codeberg.org/pwy/talks/tree/main/2022-microdosing-rust/codes";
+      link = "https://github.com/Patryk27/talks/tree/main/2022-microdosing-rust/codes";
     }
   ];
 }
